@@ -59,11 +59,12 @@ export function getLocaleFallbackPath(pathname: string, targetLocale: Locale): s
  * Formats a Date object according to locale conventions.
  */
 export function formatLocalizedDate(date: Date, locale: Locale): string {
-  const localeTag = locale === "et" ? "et-EE" : locale === "fr" ? "fr-FR" : "en-US";
+  const localeTag = locale === "et" ? "et-EE" : locale === "fr" ? "fr-FR" : "en-GB";
   return new Intl.DateTimeFormat(localeTag, {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "UTC",
   }).format(date);
 }
 

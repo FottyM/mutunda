@@ -1482,6 +1482,13 @@ h3 {
   margin-top: var(--space-8);
 }
 
+.article-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
 .article-body {
   margin-top: var(--space-12);
 }
@@ -2515,6 +2522,15 @@ h3 {
   .writing-entry {
     grid-template-columns: 2rem minmax(0, 1fr);
     gap: var(--space-4);
+  }
+
+  .article-dates {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .article-dates__separator {
+    display: none;
   }
 }
 
