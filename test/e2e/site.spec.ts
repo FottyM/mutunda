@@ -600,4 +600,39 @@ test("wechat modal opens with SVG QR code and closes via close button and escape
   await expect(dialog).not.toBeVisible();
 });
 
+test("field notes expose localized publish dates and omit modified metadata when unrevised", async ({ page }) => {
+  const cases = [
+    {
+      path: "/writing/static-sites-are-operational-systems",
+      publishedLabel: "Published 3 October 2026",
+    },
+    {
+      path: "/fr/writing/static-sites-are-operational-systems",
+      publishedLabel: "Publié le 3 octobre 2026",
+    },
+    {
+      path: "/et/writing/static-sites-are-operational-systems",
+      publishedLabel: "Avaldatud 3. oktoober 2026",
+    },
+  ];
+
+  for (const { path, publishedLabel } of cases) {
+    await page.goto(path);
+    const dates = page.locator(".article-dates");
+    await expect(dates).toContainText(publishedLabel);
+    await expect(dates.locator(".article-dates__updated")).toHaveCount(0);
+    await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute(
+      "content",
+      "2026-10-03T00:00:00.000Z",
+    );
+    await expect(page.locator('meta[property="article:modified_time"]')).toHaveCount(0);
+
+    const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(jsonLd).toBeTruthy();
+    const structured = JSON.parse(jsonLd!);
+    expect(structured.datePublished).toBe("2026-10-03T00:00:00.000Z");
+    expect(structured.dateModified).toBeUndefined();
+  }
+});
+
 

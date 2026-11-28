@@ -87,7 +87,8 @@ To add a new locale (for example, `es` for Spanish):
    ---
    title: Les sites statiques sont des systèmes opérationnels
    description: Pourquoi une architecture statique exige une réflexion rigoureuse sur les builds...
-   date: 2026-10-03
+   date: 03-10-2026
+   updatedAt: 28-11-2026 # optional; set once the localized revision is applied
    tags:
      - architecture
      - astro

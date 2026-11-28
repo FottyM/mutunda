@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { frontmatterDateSchema, isUpdatedAtValid } from "./utils/dates";
 
 const writing = defineCollection({
   loader: glob({
@@ -9,23 +10,32 @@ const writing = defineCollection({
     generateId: ({ entry }) => entry.replace(/\.[^/.]+$/, ""),
   }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string().min(1),
-      description: z.string().min(1),
-      date: z.coerce.date(),
-      tags: z.array(z.string().min(1)).min(1),
-      draft: z.boolean().default(false),
-      canonicalUrl: z.url().optional(),
-      cover: z
-        .object({
-          src: image(),
-          alt: z.string().min(1),
-        })
-        .optional(),
-    locale: z.enum(["en", "fr", "et"]).default("en"),
-    slug: z.string().optional(),
-    translationKey: z.string().optional(),
-  }),
+    z
+      .object({
+        title: z.string().min(1),
+        description: z.string().min(1),
+        date: frontmatterDateSchema,
+        updatedAt: frontmatterDateSchema.optional(),
+        tags: z.array(z.string().min(1)).min(1),
+        draft: z.boolean().default(false),
+        canonicalUrl: z.url().optional(),
+        cover: z
+          .object({
+            src: image(),
+            alt: z.string().min(1),
+          })
+          .optional(),
+        locale: z.enum(["en", "fr", "et"]).default("en"),
+        slug: z.string().optional(),
+        translationKey: z.string().optional(),
+      })
+      .refine(
+        (data) => isUpdatedAtValid(data.date, data.updatedAt),
+        {
+          message: "updatedAt must be on or after date",
+          path: ["updatedAt"],
+        },
+      ),
 });
 
 const projects = defineCollection({

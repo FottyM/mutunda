@@ -13,7 +13,8 @@ a custom component; changing `.md` to `.mdx` is otherwise unnecessary.
    ---
    title: A useful, specific title
    description: One sentence used on the index and in page metadata.
-   date: 2026-10-03
+   date: 03-10-2026
+   updatedAt: 28-11-2026 # optional; set on meaningful post-publication fixes
    tags:
      - architecture
    draft: false
@@ -22,6 +23,12 @@ a custom component; changing `.md` to `.mdx` is otherwise unnecessary.
 
 3. Write the article below the front matter and push the file. The file path
    becomes the URL under `/writing`.
+
+Dates use `DD-MM-YYYY` (existing `YYYY-MM-DD` entries also remain supported).
+Set `updatedAt` only when making meaningful content fixes or revisions so
+article pages, Open Graph (`article:modified_time`), and JSON-LD
+(`dateModified`) reflect the update without bumping dates for formatting or
+repository-only changes. `updatedAt` must be on or after `date`.
 
 Set `draft: true` while an entry is unfinished. Drafts are validated but are not
 included in indexes, tag pages, or production routes. Use `canonicalUrl` only

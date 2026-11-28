@@ -32,12 +32,15 @@ const coverSrc = entry.data.cover
   : undefined;
 const coverUrl = coverSrc && new URL(coverSrc, Astro.site ?? Astro.url).href;
 
+const updatedAt = entry.data.updatedAt;
+
 const articleStructuredData = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: entry.data.title,
   description: entry.data.description,
   datePublished: entry.data.date.toISOString(),
+  ...(updatedAt && { dateModified: updatedAt.toISOString() }),
   mainEntityOfPage: canonicalUrl,
   url: canonicalUrl,
   keywords: entry.data.tags,
@@ -60,6 +63,7 @@ const tagSlug = (tag: string) => tag.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
   structuredData={articleStructuredData}
   openGraphType="article"
   publishedTime={entry.data.date.toISOString()}
+  modifiedTime={updatedAt?.toISOString()}
   image={entry.data.cover?.src}
   imageAlt={entry.data.cover?.alt}
   locale={locale}
@@ -77,9 +81,19 @@ const tagSlug = (tag: string) => tag.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
         <h1>{entry.data.title}</h1>
         <p class="lede">{entry.data.description}</p>
         <div class="article-meta">
-          <time datetime={entry.data.date.toISOString()}>
-            {t("writing.published_date", { date: formatLocalizedDate(entry.data.date, locale) })}
-          </time>
+          <div class="article-dates">
+            <time datetime={entry.data.date.toISOString()}>
+              {t("writing.published_date", { date: formatLocalizedDate(entry.data.date, locale) })}
+            </time>
+            {updatedAt && (
+              <>
+                <span class="article-dates__separator" aria-hidden="true">·</span>
+                <time class="article-dates__updated" datetime={updatedAt.toISOString()}>
+                  {t("writing.updated_date", { date: formatLocalizedDate(updatedAt, locale) })}
+                </time>
+              </>
+            )}
+          </div>
           <div class="tag-row" aria-label={t("common.tags")}>
             {entry.data.tags.map((tag) => (
               <Tag href={getLocalizedPath(`/writing/tags/${tagSlug(tag)}`, locale)}>{tag}</Tag>
